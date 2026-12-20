@@ -1,0 +1,30 @@
+name: To-do list to issues
+
+# Manual: turns every unchecked "- [ ]" line in the Backlog section of docs/TODO.md into a GitHub issue
+# (skips ones that already exist). Run it from the Actions tab, tick "dry run" first to preview.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print what would be created"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Create issues from the backlog
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python .github/scripts/todo_to_issues.py
